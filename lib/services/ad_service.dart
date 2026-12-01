@@ -10,11 +10,11 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// app ID to production.
 class AdService {
   /// TODO (MacBook): replace with the real AdMob app ID.
-  static const String testAppId = 'ca-app-pub-3940256099942544~3347511713';
+  static const String testAppId = 'ca-app-pub-2198921607879570~2467622799';
 
   /// TODO (MacBook): replace with the real banner ad unit ID.
   static const String testBannerAdUnitId =
-      'ca-app-pub-3940256099942544/6300978111';
+      'ca-app-pub-2198921607879570/8500171966';
 
   static bool _initialized = false;
 
