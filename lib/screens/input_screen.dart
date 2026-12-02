@@ -21,10 +21,15 @@ class InputScreen extends StatefulWidget {
   State<InputScreen> createState() => _InputScreenState();
 }
 
-class _InputScreenState extends State<InputScreen> {
+class _InputScreenState extends State<InputScreen>
+    with WidgetsBindingObserver {
   final _nameController = TextEditingController();
   final _soundController = TextEditingController();
+  final _nameFocusNode = FocusNode();
+  final _soundFocusNode = FocusNode();
   bool _soundEdited = false;
+  AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
+  FocusNode? _editingNode;
   DateTime _birthDate = DateTime(
     DateTime.now().year - 25,
     DateTime.now().month,
@@ -37,7 +42,62 @@ class _InputScreenState extends State<InputScreen> {
   bool _generating = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _nameFocusNode.addListener(() => _onFocusChanged(_nameFocusNode));
+    _soundFocusNode.addListener(() => _onFocusChanged(_soundFocusNode));
+  }
+
+  /// Tracks which field was being edited. Focus lost while the app is in
+  /// the foreground (user tapped elsewhere, opened a picker, navigated
+  /// away) clears it; focus lost while backgrounding must not, so the
+  /// keyboard can be brought back on return.
+  void _onFocusChanged(FocusNode node) {
+    if (node.hasFocus) {
+      _editingNode = node;
+    } else if (_lifecycleState == AppLifecycleState.resumed &&
+        _editingNode == node) {
+      _editingNode = null;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _lifecycleState = state;
+    if (state == AppLifecycleState.inactive) {
+      // First signal that the app is leaving the foreground: snapshot
+      // the field being edited before anything can clear it.
+      final primary = FocusManager.instance.primaryFocus;
+      if (primary == _nameFocusNode || primary == _soundFocusNode) {
+        _editingNode = primary;
+      }
+      return;
+    }
+    if (state != AppLifecycleState.resumed) return;
+    final node = _editingNode;
+    if (node == null || !mounted) return;
+    // The OS hides the keyboard while the app is in the background, and
+    // nothing re-shows it on return: the framework keeps the field
+    // focused with an attached input connection, so no new "show" is
+    // sent. Cycling focus forces the connection to reopen, which
+    // brings the keyboard back. The refocus waits one frame so the
+    // unfocus is processed first; otherwise the two collapse into a
+    // no-op.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      node.unfocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) node.requestFocus();
+      });
+    });
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _nameFocusNode.dispose();
+    _soundFocusNode.dispose();
     _nameController.dispose();
     _soundController.dispose();
     super.dispose();
@@ -310,6 +370,7 @@ class _InputScreenState extends State<InputScreen> {
             _sectionLabel('YOUR NAME'),
             TextField(
               controller: _nameController,
+              focusNode: _nameFocusNode,
               onChanged: _onNameChanged,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
@@ -320,6 +381,7 @@ class _InputScreenState extends State<InputScreen> {
             _sectionLabel('KOREAN SOUND'),
             TextField(
               controller: _soundController,
+              focusNode: _soundFocusNode,
               onChanged: (_) => _soundEdited = true,
               decoration: const InputDecoration(
                 hintText: 'e.g. 찰리',
