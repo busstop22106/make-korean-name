@@ -102,6 +102,13 @@ abstract final class Strings {
       'removed_snack': 'Removed from saved names.',
       'save_failed': 'Could not save. Please try again.',
       'share_failed': 'Could not share. Please try again.',
+      'share_link': 'Share link',
+      'shared_title': 'Shared Korean name',
+      'shared_note': 'Someone shared this Korean name with you.',
+      'shared_cta': 'Make your own name',
+      'shared_meaning': 'MEANING',
+      'shared_pure_korean':
+          'Pure Korean name — written in Hangul only, no hanja.',
       'detail_footer': 'Simplified saju reading for fun. Not a legal name.',
       'saved_empty': 'No saved names yet. Tap Save on a name you like.',
       'remove_tooltip': 'Remove',
@@ -561,6 +568,12 @@ abstract final class Strings {
   static String get removedSnack => _t('removed_snack');
   static String get saveFailed => _t('save_failed');
   static String get shareFailed => _t('share_failed');
+  static String get shareLink => _t('share_link');
+  static String get sharedTitle => _t('shared_title');
+  static String get sharedNote => _t('shared_note');
+  static String get sharedCta => _t('shared_cta');
+  static String get sharedMeaning => _t('shared_meaning');
+  static String get sharedPureKorean => _t('shared_pure_korean');
   static String get detailFooter => _t('detail_footer');
   static String get savedEmpty => _t('saved_empty');
   static String get removeTooltip => _t('remove_tooltip');

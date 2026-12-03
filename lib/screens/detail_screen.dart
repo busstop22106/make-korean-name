@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../data/hanja_meaning_gloss.dart';
 import '../data/namesakes.dart';
@@ -8,6 +9,7 @@ import '../engine/name_spelling.dart';
 import '../engine/pronunciation.dart';
 import '../engine/romanization.dart';
 import '../engine/scored_name.dart';
+import '../engine/share_link.dart';
 import '../l10n/strings.dart';
 import '../models.dart';
 import '../services/favorites.dart';
@@ -99,6 +101,35 @@ class _DetailScreenState extends State<DetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  /// Shares a link to the static share page. The link carries only
+  /// the finished result — never birth data or other inputs.
+  Future<void> _shareLink() async {
+    final a = _analysis;
+    final gloss = a.isPureKorean
+        ? 'a native Korean word'
+        : a.picks.map(englishMeaning).join(' · ');
+    final shared = SharedName(
+      surname: a.surname,
+      givenName: a.givenName,
+      surnameHanja: widget.scored.baby.surnameHanja,
+      hanja: a.hanjaName,
+      romanization: romanizeFullName(a.surname, a.givenName),
+      score: a.total.round(),
+      meaning: gloss,
+    );
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: ShareLinkCodec.buildLink(shared)),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(Strings.shareFailed)),
+        );
+      }
     }
   }
 
@@ -559,6 +590,12 @@ class _DetailScreenState extends State<DetailScreen> {
               onPressed: _sharing ? null : _shareCard,
               icon: const Icon(Icons.share),
               label: Text(Strings.shareCard),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _shareLink,
+              icon: const Icon(Icons.link),
+              label: Text(Strings.shareLink),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(

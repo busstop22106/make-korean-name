@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  app_links: ^7.0.0
   shared_preferences: ^2.2.2
   google_mobile_ads: ^9.2.0
   share_plus: ^13.3.1
