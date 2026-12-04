@@ -6,6 +6,9 @@ import 'package:make_korean_name/models.dart';
 /// Locks the v1 default generation: the same inputs must always
 /// produce the same names, in the same order, with the same scores.
 /// Any change here is a regression unless it is deliberate.
+/// (2026-12-05: sound ranking strengthened on the user's call — the
+/// top results now stay audibly close to the English name, ranked by
+/// 70% total + 30% sound similarity.)
 void main() {
   test('default generation is pinned for Charlie / 1990-04-15 / boy', () {
     final baby = BabyInfo(
@@ -28,8 +31,8 @@ void main() {
             .toList();
     expect(run(), [
       '이채미|采美|91',
-      '이나미|奈美|86',
-      '이한미|翰美|85',
+      '이채리|采梨|71',
+      '이채린|采麟|71',
     ]);
     // A second run with a fresh saju computation is identical.
     expect(run(), run());

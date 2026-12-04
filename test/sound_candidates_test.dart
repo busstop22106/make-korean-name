@@ -74,10 +74,32 @@ void main() {
       syllableSimilarity('찰', '차'),
       greaterThan(syllableSimilarity('찰', '민')),
     );
+    // Sharing the initial consonant outranks sharing only the vowel,
+    // so sound candidates stay audibly close to the English name.
+    expect(
+      syllableSimilarity('찰', '채'),
+      greaterThan(syllableSimilarity('찰', '한')),
+    );
     // '리' is in the curated pool, so it ranks first for itself.
     expect(similarSyllables('리', 3).first, '리');
+    expect(similarSyllables('리', 3), ['리', '린', '로']);
     // '찰' is not curated; the same-choseong '채' ranks first.
     expect(similarSyllables('찰', 3).first, '채');
+  });
+
+  test('sound ranking favors audible closeness: Charlie top 3 share 채', () {
+    final baby = _baby(Gender.boy);
+    final saju = computeSaju(baby);
+    final results = generateSoundCandidates(
+      baby: baby,
+      saju: saju,
+      sound: '찰리',
+      limit: 3,
+    );
+    expect(
+      results.map((a) => a.givenName).toList(),
+      ['채미', '채리', '채린'],
+    );
   });
 
   test('merge keeps the best per given name', () {

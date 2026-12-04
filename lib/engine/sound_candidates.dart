@@ -2,11 +2,14 @@
 //
 // The English name is transliterated to Hangul (see transliteration.dart),
 // then 2-syllable given names whose syllables sound close to the
-// transliteration are scored with the reused engine and ranked by the
-// saju-aware total. A single-syllable sound fixes the first syllable
-// (the generator's dolimja path) and takes the second from the gender
-// pools. When nothing scores, the plain generator is the fallback so
-// the results screen is never empty.
+// transliteration are scored with the reused engine and ranked by a
+// blend of the saju-aware total (70%) and sound similarity to the
+// English name (30%), so the top results stay audibly close to the
+// English name. The displayed total stays the pure 5-dimension saju
+// score; only the ordering uses the blend. A single-syllable sound
+// fixes the first syllable (the generator's dolimja path) and takes
+// the second from the gender pools. When nothing scores, the plain
+// generator is the fallback so the results screen is never empty.
 // Pure Dart: no Flutter imports.
 
 import '../data/hanja.dart';
@@ -25,17 +28,26 @@ bool _isHangulSyllable(String c) {
   return code >= 0xAC00 && code <= 0xD7A3;
 }
 
-/// Sound similarity between two Hangul syllables: same syllable 100,
-/// same choseong 30, same jungseong 30, same jongseong 10, same
-/// choseong element 5.
+/// Sound similarity between two Hangul syllables, 0-100. The scale
+/// rewards sharing the initial consonant most, then the vowel: same
+/// syllable 100, same choseong + jungseong 80, same choseong 50, same
+/// jungseong 20, same jongseong 15, same choseong element 5. Sharing
+/// only the vowel (e.g. 한 for 찰, 20) scores well below sharing the
+/// initial (e.g. 채 for 찰, 55), so sound candidates stay audibly
+/// close to the English name.
 int syllableSimilarity(String a, String b) {
   if (a == b) return 100;
   final (ca, ja, ta) = decompose(a);
   final (cb, jb, tb) = decompose(b);
   var score = 0;
-  if (ca == cb) score += 30;
-  if (ja == jb) score += 30;
-  if (ta != 0 && ta == tb) score += 10;
+  if (ca == cb && ja == jb) {
+    score += 80;
+  } else if (ca == cb) {
+    score += 50;
+  } else if (ja == jb) {
+    score += 20;
+  }
+  if (ta != 0 && ta == tb) score += 15;
   if (choElement(_choList[ca]) == choElement(_choList[cb])) score += 5;
   return score;
 }
@@ -115,9 +127,25 @@ List<NameAnalysis> generateSoundCandidates({
   }
 
   final list = best.values.toList()
-    ..sort((a, b) => b.total.compareTo(a.total));
+    ..sort((a, b) {
+      final c = _rankOf(b, syllables[0], syllables[1])
+          .compareTo(_rankOf(a, syllables[0], syllables[1]));
+      if (c != 0) return c;
+      return b.total.compareTo(a.total);
+    });
   if (list.isEmpty) return generateNames(baby, saju, limit: limit);
   return list.take(limit).toList();
+}
+
+/// Ranking key for a sound candidate: 70% saju-aware total, 30%
+/// sound similarity to the target syllables (0-100). The displayed
+/// total is untouched; only the ordering uses this blend.
+double _rankOf(NameAnalysis analysis, String first, String second) {
+  final given = analysis.givenName;
+  final similarity = (syllableSimilarity(first, given[0]) +
+          syllableSimilarity(second, given[1])) /
+      2;
+  return analysis.total * 0.7 + similarity * 0.3;
 }
 
 /// Merge two candidate lists (e.g. boy + girl runs for a skipped
