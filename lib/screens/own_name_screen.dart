@@ -61,7 +61,7 @@ class _OwnNameScreenState extends State<OwnNameScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.ownNameTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: AppTheme.pagePadding(context, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

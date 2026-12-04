@@ -40,7 +40,7 @@ class _NamesakesScreenState extends State<NamesakesScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.namesakesTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: AppTheme.pagePadding(context, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

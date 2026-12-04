@@ -41,7 +41,7 @@ class _DailyFortuneScreenState extends State<DailyFortuneScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.dailyTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: AppTheme.pagePadding(context, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

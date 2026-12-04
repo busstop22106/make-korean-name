@@ -197,7 +197,7 @@ class _DetailScreenState extends State<DetailScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.detailTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: AppTheme.pagePadding(context, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

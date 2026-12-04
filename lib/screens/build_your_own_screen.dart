@@ -267,7 +267,7 @@ class _BuildYourOwnScreenState extends State<BuildYourOwnScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.buildTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: AppTheme.pagePadding(context, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

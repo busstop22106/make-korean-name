@@ -56,7 +56,7 @@ class _CompareScreenState extends State<CompareScreen> {
               .map((i) => analyses[i])
               .toList();
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: AppTheme.pagePadding(context, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

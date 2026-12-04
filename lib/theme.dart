@@ -17,6 +17,19 @@ abstract final class AppTheme {
   static const double inputRadius = 16;
   static const double chipRadius = 20;
 
+  /// Scroll-view page padding that keeps the last content above the
+  /// Android system navigation bar (gesture bar / 3-button bar).
+  /// The system bottom inset is 0 in tests and on devices without a
+  /// navigation bar, so this degrades to uniform padding there.
+  static EdgeInsets pagePadding(BuildContext context, double value) {
+    return EdgeInsets.fromLTRB(
+      value,
+      value,
+      value,
+      value + MediaQuery.paddingOf(context).bottom,
+    );
+  }
+
   static const ColorScheme colorScheme = ColorScheme(
     brightness: Brightness.dark,
     primary: gold,

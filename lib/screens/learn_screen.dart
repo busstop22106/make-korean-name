@@ -54,7 +54,7 @@ class _GuidesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: AppTheme.pagePadding(context, 16),
       itemCount: guideArticles.length,
       itemBuilder: (context, index) {
         final article = guideArticles[index];
@@ -91,7 +91,7 @@ class _GuideDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(article.title)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: AppTheme.pagePadding(context, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -125,7 +125,7 @@ class _ChartTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: AppTheme.pagePadding(context, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

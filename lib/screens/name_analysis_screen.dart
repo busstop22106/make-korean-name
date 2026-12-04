@@ -191,7 +191,7 @@ class _NameAnalysisScreenState extends State<NameAnalysisScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.analyzeTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: AppTheme.pagePadding(context, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

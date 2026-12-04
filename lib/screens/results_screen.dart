@@ -55,7 +55,7 @@ class ResultsScreen extends StatelessWidget {
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: AppTheme.pagePadding(context, 16),
                     itemCount: results.length,
                     itemBuilder: (context, index) {
                       final scored = results[index];

@@ -62,8 +62,6 @@ class _InputScreenState extends State<InputScreen>
   NameEra _era = NameEra.any;
   bool _pureKorean = false;
   bool _deterministic = false;
-  int _streak = 0;
-  DailyPhrase? _phrase;
   bool _birthdayNear = false;
 
   @override
@@ -72,17 +70,14 @@ class _InputScreenState extends State<InputScreen>
     WidgetsBinding.instance.addObserver(this);
     _nameFocusNode.addListener(() => _onFocusChanged(_nameFocusNode));
     _soundFocusNode.addListener(() => _onFocusChanged(_soundFocusNode));
-    _loadRetention();
+    _loadBirthday();
   }
 
-  Future<void> _loadRetention() async {
-    final state = await StreakService.load();
+  Future<void> _loadBirthday() async {
     final birth = await StreakService.loadBirthDate();
     if (!mounted) return;
     final today = DateTime.now();
     setState(() {
-      _streak = currentStreak(state.openDays, today);
-      _phrase = phraseOfTheDay(today);
       _birthdayNear = birth != null && birthdayIsNear(birth, today);
     });
   }
@@ -424,7 +419,7 @@ class _InputScreenState extends State<InputScreen>
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: AppTheme.pagePadding(context, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -443,10 +438,6 @@ class _InputScreenState extends State<InputScreen>
             if (_birthdayNear) ...[
               const SizedBox(height: 16),
               _birthdayBanner(),
-            ],
-            if (_phrase != null) ...[
-              const SizedBox(height: 16),
-              _streakBanner(),
             ],
             const SizedBox(height: 28),
             _sectionLabel(Strings.labelYourName),
@@ -734,77 +725,6 @@ class _InputScreenState extends State<InputScreen>
               style: const TextStyle(
                 color: AppTheme.gold,
                 fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _streakBanner() {
-    final phrase = _phrase;
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const BadgesScreen(),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.card,
-          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-          border: Border.all(color: AppTheme.border),
-        ),
-        child: Row(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  Strings.streakLabel(_streak),
-                  style: const TextStyle(
-                    color: AppTheme.gold,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  Strings.phraseTitle,
-                  style: const TextStyle(
-                    color: AppTheme.secondary,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    phrase?.korean ?? '',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                    ),
-                    textAlign: TextAlign.end,
-                  ),
-                  Text(
-                    phrase?.english ?? '',
-                    style: const TextStyle(
-                      color: AppTheme.secondary,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.end,
-                  ),
-                ],
               ),
             ),
           ],

@@ -67,7 +67,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 ),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppTheme.pagePadding(context, 16),
                   itemCount: names.length,
                   itemBuilder: (context, index) {
                     final saved = names[index];

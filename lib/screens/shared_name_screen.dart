@@ -26,7 +26,7 @@ class SharedNameScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.sharedTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: AppTheme.pagePadding(context, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

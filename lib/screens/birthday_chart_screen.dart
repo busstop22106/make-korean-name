@@ -75,7 +75,7 @@ class _BirthdayChartScreenState extends State<BirthdayChartScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(Strings.birthdayChartTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: AppTheme.pagePadding(context, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
