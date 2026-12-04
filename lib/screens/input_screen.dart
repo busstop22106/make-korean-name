@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../engine/birthday_chart.dart';
 import '../engine/name_filters.dart';
-import '../engine/retention.dart';
 import '../engine/saju.dart';
 import '../engine/scored_name.dart';
 import '../engine/sound_candidates.dart';
@@ -62,7 +61,6 @@ class _InputScreenState extends State<InputScreen>
   NameEra _era = NameEra.any;
   bool _pureKorean = false;
   bool _deterministic = false;
-  bool _birthdayNear = false;
 
   @override
   void initState() {
@@ -70,16 +68,6 @@ class _InputScreenState extends State<InputScreen>
     WidgetsBinding.instance.addObserver(this);
     _nameFocusNode.addListener(() => _onFocusChanged(_nameFocusNode));
     _soundFocusNode.addListener(() => _onFocusChanged(_soundFocusNode));
-    _loadBirthday();
-  }
-
-  Future<void> _loadBirthday() async {
-    final birth = await StreakService.loadBirthDate();
-    if (!mounted) return;
-    final today = DateTime.now();
-    setState(() {
-      _birthdayNear = birth != null && birthdayIsNear(birth, today);
-    });
   }
 
   /// Tracks which field was being edited. Focus lost while the app is in
@@ -435,10 +423,6 @@ class _InputScreenState extends State<InputScreen>
               Strings.inputSubtitle,
               style: const TextStyle(color: AppTheme.secondary, fontSize: 15),
             ),
-            if (_birthdayNear) ...[
-              const SizedBox(height: 16),
-              _birthdayBanner(),
-            ],
             const SizedBox(height: 28),
             _sectionLabel(Strings.labelYourName),
             TextField(
@@ -686,46 +670,6 @@ class _InputScreenState extends State<InputScreen>
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _birthdayBanner() {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const BirthdayChartScreen(),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.card,
-          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-          border: Border.all(color: AppTheme.gold, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.cake, color: AppTheme.gold),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                Strings.birthdayBanner,
-                style: const TextStyle(height: 1.4),
-              ),
-            ),
-            Text(
-              Strings.birthdayBannerButton,
-              style: const TextStyle(
-                color: AppTheme.gold,
-                fontWeight: FontWeight.w700,
-              ),
             ),
           ],
         ),
